@@ -3,6 +3,7 @@
 Output this as a single fenced code block. Omit any section with nothing to say, except `## Active Project`, `## Session State`, and `## Your Next Action` which are always required. `## Your Next Action` is always the last section.
 
 ```
+<!-- CLEAR_PREP_HANDOVER -->
 # Session Handover
 
 You are continuing work from a previous Claude Code session that was cleared due to context limits. This briefing gives you full context to resume immediately.
