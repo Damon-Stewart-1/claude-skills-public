@@ -20,4 +20,4 @@ Use `get_design_context` or `get_screenshot` on these when you need exact specs.
 | Full Color Palette | `4544:978` | https://www.figma.com/design/2ymSCSbBfORlmOKWZ1HHqj/?node-id=4544-978&m=dev |
 | Logo instance (Cover page) | `103:4689` | Clone from this node for Figma `use_figma` calls |
 
-**Organic background:** Subtly incorporate the organic background vector (node `4049:1875`) where appropriate.
+**Organic background:** Use node `4049:1875` on brand marketing surfaces only (landing pages, hero sections, full-bleed feature sections). It is a dark blob outline shape -- NOT appropriate for utility UI headers (forms, dashboards, intake pages). For functional form headers, use flat Obsidian + `border-bottom: 1px solid rgba(255,112,219,0.3)` instead.

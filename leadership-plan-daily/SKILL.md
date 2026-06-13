@@ -117,10 +117,10 @@ UNSCHEDULED TASKS
 
 Ask:
 
-> "6. Approve and save? (1. yes / 2. edit)"
+> "6. Approve and save? (1. yes + publish to dashboard / 2. yes, scratch only / 3. edit)"
 
-If edit: ask which item to change, apply it, re-show the plan, ask again.
-If yes: proceed to Step 8.
+If 3 (edit): ask which item to change, apply it, re-show the plan, ask again.
+If 1 or 2: proceed to Step 8.
 
 ### Step 8 -- Write and close
 
@@ -163,6 +163,18 @@ Write `~/.claude/notes/scratch/daily-plan-{today}.json`:
 ```
 
 Print: "Locked. Daily plan written to ~/.claude/notes/scratch/daily-plan-{today}.json"
+
+**If user chose option 1 (yes + publish to dashboard):**
+
+1. Read `~/.claude/notes/scratch/weekly-plan-{weekStart}.json` (the source of truth for WEEK_DATA).
+2. Find `days[i]` where `days[i].day` matches today (e.g., "Wed").
+3. Replace `days[i].blocks` with today's confirmed blocks from the daily plan, mapped to the WEEK_DATA block schema (id, label, client, priority, notes, time). Preserve existing `state.done` keys for blocks whose ids carry over; new blocks get fresh ids via the same pattern as existing entries.
+4. Write the mutated WEEK_DATA back to `~/.claude/notes/scratch/weekly-plan-{weekStart}.json` (overwrite). This keeps scratch and KV in sync.
+5. Invoke the `cc-write` skill against `~/.claude/notes/scratch/weekly-plan-{weekStart}.json`. The skill POSTs to `/api/kv` with bearer from Keychain and reads back to verify.
+6. If `cc-write` exits non-zero, print: "Daily plan saved to scratch but KV publish failed: {error}. Run /cc-write {path} to retry."
+7. If `cc-write` exits zero, print: "Published to dashboard." and `open https://ei-command-center-static.vercel.app/`.
+
+**If user chose option 2 (yes, scratch only):** skip the publish steps above.
 
 Stop. No further output.
 

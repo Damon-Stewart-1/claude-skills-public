@@ -4,17 +4,17 @@ description: Sunday weekly planning interview that produces a WEEK_DATA JSON fil
 user_invocable: true
 ---
 
-# /plan-week — Weekly Planning Interview
+# /leadership-plan-week — Weekly Planning Interview
 
 Sunday evening (or any midweek refactor) interview with Damon. Produces a `WEEK_DATA` JSON file at `~/.claude/notes/scratch/weekly-plan-{weekStart}.json`. Phase 0 of the larger Weekly Plan Command Center system. No KV, no Gmail, no Slack, no page rendering — pure local file output.
 
 ## Modes
 
 ```
-/plan-week               # Sunday full week interview (default)
-/plan-week --reflow      # Midweek: read current week's WEEK_DATA, ask "what changed since {last update}?", reflow days from today onward
-/plan-week --resume      # Force resume from existing draft, skip the prompt
-/plan-week --restart     # Force fresh start, delete any existing draft
+/leadership-plan-week    # Sunday full week interview (default)
+/leadership-plan-week --reflow   # Midweek: read current week's WEEK_DATA, ask "what changed since {last update}?", reflow days from today onward
+/leadership-plan-week --resume   # Force resume from existing draft, skip the prompt
+/leadership-plan-week --restart  # Force fresh start, delete any existing draft
 ```
 
 If a draft exists at `~/.claude/notes/scratch/weekly-plan-draft-{weekStart}.json` and no mode flag forces a path, ask: "Draft from Phase N exists for week of {weekStart}. Resume or restart?"
@@ -135,9 +135,18 @@ Delegations — show all open delegations:
 Damon responds with status updates. New delegations get added to the array with status "Assigned" and lastTouchedAt of now.
 
 Pushed-off:
-> "What's deferred this week?"
 
-Damon lists items.
+**Carry-forward rule (enforced, not optional):** Read last week's KV payload (`weekly-plan:{lastWeekStart}` via `/api/kv` with bearer). Build a carry-forward list of every item not in `state.doneTasks`:
+- All `taskPool` items
+- All `pushedOff` items
+- All day-block items NOT typed `meeting` and NOT starting with `Hold:`
+
+Dedupe against any items already on this week's plan by lowercased label. Tag each carried item with `carriedFrom: "{lastWeekStart}"` and `carriedSource: "taskPool"`, `"pushedOff"`, or `"days/{dayName}"`. Append all carried items to this week's `pushedOff` (NOT taskPool, because pushedOff is the triage list; Damon decides from there what becomes a day-block or stays parked).
+
+After carry-forward is built, show Damon the count and a one-line summary, then ask:
+> "{N} items carried forward from {lastWeekStart} into pushedOff. Anything new to add, or anything in there to drop now?"
+
+Damon answers with adds/drops. Apply, then proceed. Do NOT ask "carry, edit, or replace?" per-item, because that was the old flow and it caused items to silently vanish when Damon answered too quickly.
 
 Write interim state with `phase: 4` marker.
 
@@ -182,17 +191,22 @@ FRAME
 ```
 
 Then ask:
-> "Approve and write to weekly-plan-{weekStart}.json? (yes / edit / cancel)"
+> "Approve and write to scratch + publish to dashboard? [1. yes / 2. scratch-only / 3. edit / 4. cancel]"
 
-If edit, ask which section to edit, return to that phase.
-If cancel, leave draft in place, exit.
-If yes, proceed to Phase 6.
+If 3 (edit), ask which section to edit, return to that phase.
+If 4 (cancel), leave draft in place, exit.
+If 1 or 2, proceed to Phase 6.
 
-### Phase 6 — Write final + cleanup
+### Phase 6: Write final, cleanup, optional publish
 
 1. Write WEEK_DATA to `~/.claude/notes/scratch/weekly-plan-{weekStart}.json`. Include `version: 1`, `createdAt: {ISO timestamp}`.
 2. Delete `~/.claude/notes/scratch/weekly-plan-draft-{weekStart}.json`.
 3. Print: "Written to ~/.claude/notes/scratch/weekly-plan-{weekStart}.json"
+4. **If user chose option 1 (yes + publish):**
+   a. Invoke the `cc-write` skill against the just-written JSON file. The skill computes the key from `value.weekStart`, POSTs to `/api/kv` with bearer from Keychain, and reads back to verify.
+   b. If `cc-write` exits non-zero, print: "Published to scratch but KV write failed: {error}. Run /cc-write {path} to retry." Do not abort the flow.
+   c. If `cc-write` exits zero, print: "Published to dashboard. https://ei-command-center-static.vercel.app/" and `open` the URL.
+5. **If user chose option 2 (scratch-only):** skip step 4. Print: "Scratch written, not published. Use /cc-write {path} to publish later."
 
 ### Phase 7 — Quarter rollover check
 
@@ -220,9 +234,9 @@ If invoked with `--reflow`, behavior changes:
 - `~/.claude/notes/scratch/weekly-plan-draft-{weekStart}.json` — interim state, deleted on Phase 6 success
 - `~/.claude/notes/scratch/quarterly-wins-{quarter}.json` — quarterly wins, read at Phase 1
 - `~/.claude/notes/scratch/productive-client-map.json` — project-to-client lookup
-- `~/.claude/skills/plan-week/references/interview-prompts.md` — question library, edit to iterate
-- `~/.claude/skills/plan-week/references/week-data-schema.example.json` — example output
-- `~/.claude/skills/plan-week/references/productive-client-map.example.json` — template
+- `~/.claude/skills/leadership-plan-week/references/interview-prompts.md` — question library, edit to iterate
+- `~/.claude/skills/leadership-plan-week/references/week-data-schema.example.json` — example output
+- `~/.claude/skills/leadership-plan-week/references/productive-client-map.example.json` — template
 
 ## Voice and Style
 

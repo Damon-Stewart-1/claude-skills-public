@@ -47,7 +47,7 @@ META
 PROMPT="$(cat "$PROMPT_FILE")"
 
 # Build claude command
-CMD=(claude -p "$PROMPT" --allowedTools "$TOOLS" --output-format json)
+CMD=(claude -p "$PROMPT" --permission-mode bypassPermissions --allowedTools "$TOOLS" --output-format json)
 CMD+=(--append-system-prompt "Write your final output to ${TMP_OUTPUT}. Be thorough but concise.")
 CMD+=(--no-session-persistence)
 
@@ -60,7 +60,12 @@ fi
 
 # Launch (caller backgrounds this script via & or run_in_background)
 unset CLAUDECODE
-eval "$(/opt/homebrew/bin/brew shellenv)"
+for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [ -x "$brew_path" ]; then
+    eval "$("$brew_path" shellenv)"
+    break
+  fi
+done
 
 gtimeout "${TIMEOUT_SECS}" "${CMD[@]}" > "$LOG_FILE" 2>&1
 EXIT_CODE=$?

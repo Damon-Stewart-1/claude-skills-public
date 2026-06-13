@@ -86,8 +86,9 @@ Extract the token value (everything after `=` on the `PRODUCTIVE_API_TOKEN` line
 
 **Never default to a project or task list. Always ask the user to confirm.**
 
-1. Check if `/scope` is active and the current agent file has `productive_id` in its frontmatter. If yes, suggest that project but still confirm.
-2. Otherwise, fetch recent projects and ask the user to pick:
+1. Check `references/productive-projects-wiki.md` first. If the client matches a row with a known `productive_id`, suggest that project ID to the user and confirm before proceeding.
+2. Also check if `/scope` is active and the current agent file has `productive_id` in its frontmatter. If yes, that takes precedence -- suggest it and confirm.
+3. If no match found, fetch recent projects and ask the user to pick:
 ```bash
 printf 'header = "Content-Type: application/vnd.api+json"\nheader = "X-Auth-Token: %s"\nheader = "X-Organization-Id: 31234"\n' "${TOKEN}" | \
   curl -s --globoff --config - -X GET \
@@ -157,6 +158,7 @@ The person_id and service_id must match. Use the team roster:
 | Person | person_id | service_id |
 |--------|-----------|------------|
 | Damon Stewart | 540851 | 13091100 |
+| Abigail | 1042062 | (not tracked) |
 | Kaelene Spence | (lookup) | 13091102 |
 | Nikki Gombar | (lookup) | 13091103 |
 
@@ -221,10 +223,11 @@ and present to the user for selection. Task lists change frequently.
 New task list creation requires board + folder IDs:
   Board: 1034239, Folder: 1034239
 
-API Token Limitations:
-  Can: GET (read), POST (create tasks, time entries, task lists)
-  Cannot: PATCH (update), DELETE (remove) -- returns 403
-  Duplicates must be deleted manually in Productive UI
+API Capabilities:
+  GET, POST, PATCH, DELETE -- all supported
+  Duplicates can be deleted via DELETE /api/v2/tasks/{id}
+
+Known Project IDs: see references/productive-projects-wiki.md for the full list.
 ```
 
 ## Task Naming Guidelines

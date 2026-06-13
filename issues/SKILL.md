@@ -5,21 +5,13 @@ description: Manage issues in the Command Center Issues Tracker. Create, list, r
 
 # Issues Tracker Skill
 
-Manage issues in the Command Center via API calls to `https://ei-command-center.vercel.app`.
-
-## Setup
-
-The API token is stored in env var `ISSUES_API_TOKEN`. If not set, check `~/.claude/issues.env.local`:
-```bash
-source ~/.claude/issues.env.local 2>/dev/null
-```
-
-If the token is still missing, tell the user: "ISSUES_API_TOKEN not found. Create ~/.claude/issues.env.local with the token."
-
-**All API calls MUST use `curl --config -` to pipe auth headers via stdin.** Never use `-H` flags directly.
+Manage issues in the Command Center via `~/bin/issues.sh`.
 
 ## Base URL
-`https://ei-command-center.vercel.app`
+
+`https://ei-command-center-static.vercel.app`
+
+Auth from Keychain (`ei-command-center / ISSUES_API_TOKEN`) with fallback to `~/.claude/issues.env.local`.
 
 ## Subcommands
 
@@ -29,9 +21,7 @@ Parse the user's input to determine which subcommand to run. The ARGUMENTS varia
 List open issues. If a `/scope` agent is active, auto-filter by that client.
 
 ```bash
-source ~/.claude/issues.env.local 2>/dev/null
-printf 'header = "Authorization: Bearer %s"\n' "${ISSUES_API_TOKEN}" | \
-  curl -s --config - "https://ei-command-center.vercel.app/api/issues?status=open"
+~/bin/issues.sh list
 ```
 
 Display results as a formatted table:
@@ -51,45 +41,26 @@ Quick-add an issue with smart defaults.
 5. Show the proposed issue and ask for confirmation before POSTing.
 
 ```bash
-source ~/.claude/issues.env.local 2>/dev/null
-printf 'header = "Content-Type: application/json"\nheader = "Authorization: Bearer %s"\n' "${ISSUES_API_TOKEN}" | \
-  curl -s --config - -X POST "https://ei-command-center.vercel.app/api/issues" \
-  -d '{"title":"TITLE","client":"CLIENT","priority":"p2","source":"session"}'
+~/bin/issues.sh add "Issue title here"
 ```
-
-After successful creation, sync to local cache:
-```bash
-# Fetch all open issues and save to cache
-printf 'header = "Authorization: Bearer %s"\n' "${ISSUES_API_TOKEN}" | \
-  curl -s --config - "https://ei-command-center.vercel.app/api/issues?status=open" > ~/.claude/issues-cache.json
-```
-
-### `/issues create`
-Full interactive form. Ask the user for:
-1. Title (required)
-2. Client (required, suggest from scope if active)
-3. Priority (p0/p1/p2/p3, default p2)
-4. Description (optional)
-5. Tags (optional, comma-separated)
-
-Confirm all fields before POSTing.
 
 ### `/issues resolve <id>`
 Resolve an issue by ID.
 
 1. Ask for resolution text (required)
 2. Ask for time spent in minutes (optional)
-3. POST to `/api/issues/{id}/resolve`
+3. Confirm before POSTing
 
 ```bash
-source ~/.claude/issues.env.local 2>/dev/null
-printf 'header = "Content-Type: application/json"\nheader = "Authorization: Bearer %s"\n' "${ISSUES_API_TOKEN}" | \
-  curl -s --config - -X POST "https://ei-command-center.vercel.app/api/issues/ISSUE_ID/resolve" \
-  -d '{"resolution":"RESOLUTION_TEXT","time_spent_minutes":MINUTES}'
+~/bin/issues.sh resolve <id> "Resolution text"
 ```
 
 ### `/issues push`
-Trigger manual Productive push (Phase 2). Calls `POST /api/productive/push`.
+Trigger manual Productive push (Phase 2).
+
+```bash
+~/bin/issues.sh push
+```
 
 ## Error Handling
 

@@ -6,7 +6,7 @@ trigger: onboard client to intel, set up conversion audit, intel onboard, /intel
 
 # Intel Dashboard — Client Conversion Audit Onboarding
 
-Walk through the full conversion tracking setup for a new Intel Dashboard client. This complements the `gcp-client-setup` skill (BigQuery/GCP infra) by covering the tracking + audit layer.
+Walk through the full conversion tracking setup for a new Intel Dashboard client. This complements the `/gcp-client-setup` command (BigQuery/GCP infra) by covering the tracking + audit layer.
 
 ## Prerequisites
 

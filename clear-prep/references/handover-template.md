@@ -60,4 +60,5 @@ type: [user|feedback|project|reference]
 ## Your Next Action
 [Your immediate task is to execute the following instruction to resume the workflow.]
 [If last operation failed: fix the specific error. If last operation succeeded: pursue the user's last stated goal. If unclear: "TASK: Clarify the primary goal for this session. Ask Damon what he wants to tackle first."]
+[Default stance for the resumed instance: ask only necessary questions. Do not ask about decisions already logged above. Do not ask for confirmation on reversible low-blast-radius actions. Only surface genuine blockers where Damon's input is required.]
 ```

@@ -145,7 +145,7 @@ Also verify git config:
 git config --global user.email
 ```
 
-Expected: `damon@amplocal.io` (or `damon@earnedimpact.org` per April 10 switch; check current date).
+Expected: `damon@earnedimpact.org`.
 
 Record result:
 - OK: correct user, correct email
@@ -153,7 +153,7 @@ Record result:
 - FAIL: not authenticated
 
 **Auto-fix for wrong git email** (only if `--fix`, with confirmation):
-Tell the user which email is configured and which is expected. Ask before changing. If after April 10 2026, expected email is `damon@earnedimpact.org`.
+Tell the user which email is configured and which is expected. Ask before changing.
 
 ### Step 6: Client Overrides (only if `--client` specified)
 
@@ -173,8 +173,8 @@ Build and display a markdown table with all results:
 | 3  | Env: productive.env.local    | OK     | File exists, perms 600, token set    |
 | 4  | MCP: slack                   | OK     | HTTP 200                             |
 | 5  | MCP: google-calendar         | WARN   | OAuth file exists, needs first auth  |
-| 6  | GCP: auth                    | OK     | damon@amplocal.io / long-victor...   |
-| 7  | GitHub: identity             | WARN   | Email still amplocal.io, switch date passed |
+| 6  | GCP: auth                    | OK     | damon@earnedimpact.org / long-victor...   |
+| 7  | GitHub: identity             | OK     | damon@earnedimpact.org               |
 ```
 
 Status formatting:

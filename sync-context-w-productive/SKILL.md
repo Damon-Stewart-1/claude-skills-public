@@ -22,10 +22,11 @@ Is there anything from this session that should be saved to memory? (New client 
 
 ## Step 3b: Plugin Debrief
 
-Scan this session for gaps in the plugin system. Look for three things only:
+Scan this session for gaps in the plugin system. Look for four things only:
 1. A hook that should exist or a current hook that didn't catch something it should have
 2. A workflow that repeated enough to warrant a new skill or an addition to an existing one
 3. Something learned about a client that isn't in their agent `.md` file
+4. A prompt that worked particularly well in this session and could be a reusable template. If found, propose adding it to `~/ei-claude-plugin/skills/prompt-improver/references/library.md` (create the file if it does not exist) with a 1 to 2 line description of when to use it.
 
 For each gap found, propose a specific diff: which file in `~/ei-claude-plugin/` (hooks/, skills/, agents/), what to add or change, and why. If nothing qualifies, say "No plugin gaps found." Do not propose CLAUDE.md edits or memory file writes here -- that's Step 3.
 
@@ -47,6 +48,15 @@ The queue file must be **fully self-contained**. Any team member running `/produ
 
 Confirm the queue file is written: "Queued for `/productive-tasks-time-tracking`." Offer: "Want me to push to Productive now, or batch for later?"
 
-## Step 6: Summary + Next Session
+## Step 6: Objection Tagging (conditional)
+
+Check if any plan reviews were written or modified today:
+```bash
+find ~/.claude/plans/reviews -name "*.md" -newer ~/.claude/plans/reviews/objection-outcomes.md 2>/dev/null | grep -v objection-outcomes
+```
+
+If any files found, ask: "Any objections from today's plan reviews worth tagging as real or noise in `objection-outcomes.md`?" Point to the relevant review file(s). Skip this step silently if no files match.
+
+## Step 7: Summary + Next Session
 
 Provide 3-5 bullet summary of accomplishments, what to tackle first next time, and any open blockers. After the session log is written, offer: "Refresh /bat-cave dashboard now?"

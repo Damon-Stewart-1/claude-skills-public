@@ -22,7 +22,7 @@ Ask the user which dataset or project to review. Common EI datasets:
 |---------|---------|----------|
 | `icsw_intel` | earned-impact-intel | Google Ads, enrollment pipeline |
 | `synchrony_intel` | earned-impact-intel | GTM events, GA4 data |
-| `zenith_outbound` | earned-impact-intel | Outbound prospect data |
+| `zenith_outbound` | zenith-group-outbound-bq | Outbound prospect data (migrated 2026-05-17) |
 | `nonprofit_2024` | form-990-data-2024 | IRS 990 filings |
 | `ei_outreach` | form-990-data-2024 | Activity log, contacts view |
 

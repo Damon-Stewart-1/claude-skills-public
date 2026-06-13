@@ -58,3 +58,17 @@ Read `references/section-rules.md` for the complete list of secret patterns to s
 ## Step 8: Assemble Output
 
 Read `references/handover-template.md` for the exact output structure. Do not ask for approval. Output a single fenced code block. Read `references/section-rules.md` for which sections are required vs. optional.
+
+## Step 9: Copy to Clipboard
+
+After outputting the fenced handover block, immediately copy its contents (the text inside the fences, not the fences themselves) to the macOS clipboard:
+
+```bash
+cat <<'CLEAR_PREP_EOF' | pbcopy
+<the full handover content here, exactly as it appeared in the fenced block>
+CLEAR_PREP_EOF
+```
+
+Use a heredoc with a unique sentinel (`CLEAR_PREP_EOF`) so embedded backticks, dollar signs, and quotes pass through untouched. Do not use `echo` or `printf` (they mangle special chars). After running, output one final line confirming: `Handover copied to clipboard. Paste with Cmd+V into the cleared instance.`
+
+If `pbcopy` fails (e.g., no display, headless), say so and skip silently rather than blocking.
