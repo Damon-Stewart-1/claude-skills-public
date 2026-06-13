@@ -1,6 +1,6 @@
 ---
 name: leadership-plan-week
-description: Sunday weekly planning interview that produces a WEEK_DATA JSON file with threads, day blocks, win conditions, delegations, and pushed-off items. Triggers on "/leadership-plan-week", "weekly planning", "Sunday plan", "plan my week", "weekly plan interview". Pulls Productive overdue + due-this-week. Threads-first, day-second cognition. Resumable mid-conversation.
+description: Damon's personalized Sunday weekly planning interview (founder-flavored fork of /plan-week, maintained for Damon only and intended to diverge). Produces a WEEK_DATA JSON file with threads, day blocks, win conditions, delegations, and pushed-off items. Triggers on "/leadership-plan-week", "plan my leadership week", "leadership weekly plan", "leadership planning interview". Pulls Productive overdue + due-this-week. Threads-first, day-second cognition. Resumable mid-conversation. For the generic team weekly planner use /plan-week.
 user_invocable: true
 ---
 
